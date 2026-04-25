@@ -4,23 +4,18 @@ import { useState, useEffect } from 'react';
 import { patients, Patient } from '@/lib/patients';
 import PatientCard from '@/components/PatientCard';
 import ChatInterface from '@/components/ChatInterface';
-import ApiKeyModal from '@/components/ApiKeyModal';
 import OnboardingModal from '@/components/OnboardingModal';
-import { getApiKey, saveApiKey, getStudentInfo, saveStudentInfo, StudentInfo } from '@/lib/storage';
+import { getStudentInfo, saveStudentInfo, StudentInfo } from '@/lib/storage';
 
 export default function Home() {
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
-  const [apiKey, setApiKey] = useState<string | null>(null);
   const [studentInfo, setStudentInfo] = useState<StudentInfo | null>(null);
-  const [showApiModal, setShowApiModal] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
-    const key = getApiKey();
     const info = getStudentInfo();
-    setApiKey(key);
     setStudentInfo(info);
     if (!info) setShowOnboarding(true);
   }, []);
@@ -32,17 +27,7 @@ export default function Home() {
   };
 
   const handlePatientSelect = (patient: Patient) => {
-    if (!apiKey) {
-      setShowApiModal(true);
-      return;
-    }
     setSelectedPatient(patient);
-  };
-
-  const handleApiKeySave = (key: string) => {
-    saveApiKey(key);
-    setApiKey(key);
-    setShowApiModal(false);
   };
 
   if (!mounted) return null;
@@ -63,7 +48,6 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50" dir="rtl">
       {showOnboarding && <OnboardingModal onSave={handleOnboardingSave} />}
-      {showApiModal && <ApiKeyModal onSave={handleApiKeySave} />}
 
       {/* Header */}
       <header className="bg-white border-b border-gray-200 shadow-sm">
@@ -81,22 +65,6 @@ export default function Home() {
                 >
                   <span className="text-blue-500">👤</span>
                   {studentInfo.name}
-                </button>
-              )}
-              {apiKey ? (
-                <button
-                  onClick={() => setShowApiModal(true)}
-                  className="text-xs text-gray-400 hover:text-gray-600 border border-gray-200 rounded-lg px-3 py-1.5 flex items-center gap-1.5"
-                >
-                  <span className="w-2 h-2 bg-green-400 rounded-full inline-block" />
-                  API מחובר
-                </button>
-              ) : (
-                <button
-                  onClick={() => setShowApiModal(true)}
-                  className="text-xs text-amber-600 border border-amber-200 bg-amber-50 rounded-lg px-3 py-1.5 hover:bg-amber-100 font-semibold"
-                >
-                  הגדר API Key
                 </button>
               )}
             </div>

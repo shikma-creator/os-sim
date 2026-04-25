@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Patient } from '@/lib/patients';
 import { Message, FeedbackResult } from '@/lib/types';
-import { saveSession, getApiKey, getStudentInfo } from '@/lib/storage';
+import { saveSession, getStudentInfo } from '@/lib/storage';
 import FeedbackPanel from './FeedbackPanel';
 
 interface Props {
@@ -59,7 +59,6 @@ export default function ChatInterface({ patient, initialMessages = [], onBack }:
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const recognitionRef = useRef<any>(null);
 
-  const apiKey = getApiKey();
   const student = getStudentInfo();
 
   useEffect(() => {
@@ -91,7 +90,6 @@ export default function ChatInterface({ patient, initialMessages = [], onBack }:
         body: JSON.stringify({
           patientId: patient.id,
           messages: newMessages,
-          apiKey,
           studentName: student?.name ?? null,
           studentGender: student?.gender ?? null,
         }),
@@ -134,7 +132,7 @@ export default function ChatInterface({ patient, initialMessages = [], onBack }:
       const res = await fetch('/api/hint', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ patientId: patient.id, messages, apiKey }),
+        body: JSON.stringify({ patientId: patient.id, messages }),
       });
       const data = await res.json();
       setHint(data.hint ?? 'לא נמצאה הדרכה כרגע.');
@@ -152,7 +150,7 @@ export default function ChatInterface({ patient, initialMessages = [], onBack }:
       const res = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ patientId: patient.id, messages, apiKey }),
+        body: JSON.stringify({ patientId: patient.id, messages }),
       });
       const data = await res.json();
       if (data.feedback) setFeedback(data.feedback);

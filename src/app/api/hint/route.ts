@@ -4,10 +4,11 @@ import { patients } from '@/lib/patients';
 
 export async function POST(req: NextRequest) {
   try {
-    const { patientId, messages, apiKey } = await req.json();
+    const { patientId, messages } = await req.json();
 
+    const apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey) {
-      return NextResponse.json({ error: 'API key required' }, { status: 401 });
+      return NextResponse.json({ error: 'Server configuration error' }, { status: 500 });
     }
 
     const patient = patients.find((p) => p.id === patientId);
