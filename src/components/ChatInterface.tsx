@@ -116,7 +116,7 @@ export default function ChatInterface({ patient, initialMessages = [], onBack }:
     } catch {
       const errorMsg: Message = {
         role: 'assistant',
-        content: '⚠️ שגיאה בקבלת תשובה. אנא בדוק את מפתח ה-API.',
+        content: '⚠️ שגיאה בקבלת תשובה. אנא נסה שוב.',
         timestamp: Date.now(),
       };
       setMessages([...newMessages, errorMsg]);
